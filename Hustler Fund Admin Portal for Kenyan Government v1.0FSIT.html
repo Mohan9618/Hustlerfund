@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hustler Fund — Admin Portal Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --hf-green:#006600;--hf-red:#BB0000;--hf-black:#1a1a1a;--hf-gold:#D4A017;
+  --hf-bg:#F5F7F0;--hf-card:#ffffff;--hf-border:#e0e0d0;
+  --hf-text:#1a1a1a;--hf-muted:#5a6045;--hf-light:#f0f2ea;
+  font-family:'DM Sans',sans-serif;
+}
+html,body{height:100%;overflow:hidden;}
+.app{display:flex;height:100vh;background:var(--hf-bg);}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:#0a3d0a;display:flex;flex-direction:column;}
+.sidebar-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,0.1);}
+.logo-badge{display:flex;align-items:center;gap:10px;}
+.logo-flag{display:flex;flex-direction:column;width:28px;height:20px;border-radius:2px;overflow:hidden;}
+.logo-text{color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;line-height:1.1;}
+.logo-sub{color:rgba(255,255,255,0.6);font-size:10px;letter-spacing:0.5px;}
+.nav-section{padding:12px 0;}
+.nav-label{padding:6px 16px;font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;font-weight:500;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;color:rgba(255,255,255,0.65);font-size:13px;border-left:3px solid transparent;transition:all 0.15s;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.nav-item.active{background:rgba(255,255,255,0.1);color:#fff;border-left-color:#D4A017;}
+.nav-icon{width:16px;font-size:14px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:#BB0000;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;}
+.sidebar-footer{margin-top:auto;padding:12px 16px;border-top:1px solid rgba(255,255,255,0.1);}
+.admin-avatar{width:28px;height:28px;border-radius:50%;background:#D4A017;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#0a3d0a;}
+.admin-info .name{color:#fff;font-size:12px;font-weight:500;}
+.admin-info .role{color:rgba(255,255,255,0.45);font-size:10px;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:#fff;border-bottom:1px solid var(--hf-border);padding:0 24px;height:52px;display:flex;align-items:center;gap:16px;flex-shrink:0;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--hf-black);flex:1;}
+.topbar-date{font-size:12px;color:var(--hf-muted);}
+.topbar-btn{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:none;}
+.btn-primary{background:#006600;color:#fff;}
+.btn-outline{background:#fff;color:#006600;border:1px solid #006600;cursor:pointer;}
+.content{flex:1;overflow-y:auto;padding:20px 24px;}
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.kpi-card{background:#fff;border-radius:10px;border:1px solid var(--hf-border);padding:14px 16px;}
+.kpi-label{font-size:11px;color:var(--hf-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.kpi-value{font-size:22px;font-weight:600;color:var(--hf-black);font-family:'Syne',sans-serif;}
+.kpi-change{font-size:11px;margin-top:4px;}
+.kpi-change.up{color:#006600;}
+.kpi-change.down{color:#BB0000;}
+.kpi-bar{height:3px;border-radius:2px;margin-top:8px;background:#eee;}
+.kpi-bar-fill{height:100%;border-radius:2px;}
+
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sec-title{font-size:13px;font-weight:600;color:var(--hf-black);font-family:'Syne',sans-serif;}
+.sec-link{font-size:12px;color:#006600;cursor:pointer;}
+
+.data-table{width:100%;border-collapse:collapse;font-size:12px;}
+.data-table th{text-align:left;padding:9px 12px;background:#f8f9f4;color:var(--hf-muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--hf-border);}
+.data-table td{padding:10px 12px;border-bottom:1px solid #f0f0ea;color:var(--hf-text);}
+.data-table tr:hover td{background:#fafaf5;}
+.table-wrap{background:#fff;border-radius:10px;border:1px solid var(--hf-border);overflow:hidden;}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500;}
+.badge-green{background:#e8f5e9;color:#2e7d32;}
+.badge-red{background:#ffeaea;color:#c62828;}
+.badge-amber{background:#fff8e1;color:#b45309;}
+.badge-blue{background:#e3f2fd;color:#1565c0;}
+.badge-gray{background:#f0f0ea;color:#5a6045;}
+.tier-a{background:#e8f5e9;color:#1b5e20;font-weight:700;}
+.tier-b{background:#e3f2fd;color:#0d47a1;font-weight:700;}
+.tier-c{background:#fff3e0;color:#e65100;font-weight:700;}
+.tier-d{background:#ffeaea;color:#b71c1c;font-weight:700;}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.card-box{background:#fff;border-radius:10px;border:1px solid var(--hf-border);padding:16px;}
+
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:90px;padding:0 4px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar{width:100%;border-radius:3px 3px 0 0;min-height:4px;}
+.bar-lbl{font-size:10px;color:var(--hf-muted);}
+
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.form-label{font-size:11px;font-weight:500;color:var(--hf-muted);text-transform:uppercase;letter-spacing:0.5px;}
+.form-input{padding:8px 10px;border:1px solid var(--hf-border);border-radius:6px;font-size:13px;color:var(--hf-text);background:#fff;font-family:'DM Sans',sans-serif;}
+.form-input:focus{outline:none;border-color:#006600;}
+.form-select{padding:8px 10px;border:1px solid var(--hf-border);border-radius:6px;font-size:13px;background:#fff;color:var(--hf-text);font-family:'DM Sans',sans-serif;}
+
+.steps-flow{display:flex;align-items:center;margin-bottom:20px;}
+.step-item{flex:1;text-align:center;position:relative;}
+.step-item:not(:last-child)::after{content:'';position:absolute;top:16px;right:0;width:calc(50% - 16px);height:2px;background:var(--hf-border);}
+.step-item:not(:first-child)::before{content:'';position:absolute;top:16px;left:0;width:calc(50% - 16px);height:2px;background:var(--hf-border);}
+.step-circle{width:32px;height:32px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border:2px solid;}
+.step-done .step-circle{background:#006600;color:#fff;border-color:#006600;}
+.step-active .step-circle{background:#fff;color:#006600;border-color:#006600;}
+.step-pending .step-circle{background:#fff;color:#bbb;border-color:#ddd;}
+.step-name{font-size:11px;color:var(--hf-muted);}
+.step-active .step-name{color:#006600;font-weight:500;}
+
+.wallet-card{background:linear-gradient(135deg,#0a3d0a 0%,#006600 100%);border-radius:12px;padding:18px;color:#fff;position:relative;overflow:hidden;}
+.wallet-card::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.05);}
+.wallet-amount{font-size:28px;font-weight:700;font-family:'Syne',sans-serif;margin:8px 0 4px;}
+.wallet-lbl{font-size:11px;opacity:0.7;}
+.wallet-goal{margin-top:12px;background:rgba(255,255,255,0.1);border-radius:8px;padding:10px;}
+.wallet-progress{height:6px;background:rgba(255,255,255,0.2);border-radius:3px;margin-top:6px;overflow:hidden;}
+.wallet-progress-fill{height:100%;background:#D4A017;border-radius:3px;}
+
+.filter-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.filter-chip{padding:4px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--hf-border);background:#fff;color:var(--hf-muted);transition:all 0.1s;}
+.filter-chip.active{background:#006600;color:#fff;border-color:#006600;}
+
+.search-bar{display:flex;gap:10px;margin-bottom:16px;}
+.search-input{flex:1;padding:8px 12px;border:1px solid var(--hf-border);border-radius:8px;font-size:13px;background:#fff;font-family:'DM Sans',sans-serif;}
+.search-input:focus{outline:none;border-color:#006600;}
+
+.alert{padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;}
+.alert-warn{background:#fff8e1;border-left:3px solid #f59e0b;color:#78350f;}
+.alert-info{background:#e3f2fd;border-left:3px solid #1565c0;color:#0c3b6e;}
+
+.county-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;}
+.county-cell{height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;cursor:pointer;}
+.heat-1{background:#e8f5e9;color:#1b5e20;}
+.heat-2{background:#a5d6a7;color:#1b5e20;}
+.heat-3{background:#4caf50;color:#fff;}
+.heat-4{background:#2e7d32;color:#fff;}
+.heat-5{background:#1b5e20;color:#fff;}
+
+.timeline{display:flex;flex-direction:column;}
+.tl-item{display:flex;gap:12px;padding:8px 0;}
+.tl-dot-wrap{display:flex;flex-direction:column;align-items:center;}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.tl-line{flex:1;width:1px;background:var(--hf-border);margin:3px 0;}
+.tl-content{flex:1;padding-bottom:4px;}
+.tl-event{font-size:12px;font-weight:500;color:var(--hf-text);}
+.tl-time{font-size:11px;color:var(--hf-muted);}
+
+.page-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--hf-black);margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--hf-muted);margin-bottom:18px;}
+
+.inline-stat{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0ea;}
+.inline-stat:last-child{border-bottom:none;}
+.inline-stat-lbl{font-size:12px;color:var(--hf-muted);}
+.inline-stat-val{font-size:13px;font-weight:600;color:var(--hf-text);}
+
+.action-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:opacity 0.1s;}
+.action-btn:hover{opacity:0.85;}
+.btn-green{background:#006600;color:#fff;}
+.btn-red{background:#BB0000;color:#fff;}
+.btn-ghost{background:transparent;color:#006600;border:1px solid #006600;}
+
+.loan-detail-header{display:flex;align-items:center;gap:16px;padding:14px;background:#fff;border-radius:10px;border:1px solid var(--hf-border);margin-bottom:14px;}
+.borrower-avatar{width:44px;height:44px;border-radius:50%;background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#006600;flex-shrink:0;}
+
+.score-ring-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.score-ring{position:relative;width:72px;height:72px;}
+.score-ring svg{position:absolute;top:0;left:0;}
+.score-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;font-family:'Syne',sans-serif;}
+.score-lbl{font-size:11px;color:var(--hf-muted);}
+
+.recon-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0ea;}
+.recon-source{flex:1;font-size:12px;}
+.recon-amount{font-size:13px;font-weight:500;min-width:80px;text-align:right;}
+.recon-status{min-width:70px;text-align:right;}
+
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-track{background:transparent;}
+.content::-webkit-scrollbar-thumb{background:#ccc;border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">
+        <div class="logo-flag">
+          <div style="flex:1;background:#006600;"></div>
+          <div style="flex:1;background:#BB0000;"></div>
+          <div style="flex:1;background:#006600;"></div>
+        </div>
+        <div>
+          <div class="logo-text">Hustler Fund</div>
+          <div class="logo-sub">ADMIN PORTAL</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="showScreen('dashboard',this)"><span class="nav-icon">▦</span> Executive Dashboard</div>
+      <div class="nav-item" onclick="showScreen('ops',this)"><span class="nav-icon">⚡</span> Operational View <span class="nav-badge">3</span></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Lending</div>
+      <div class="nav-item" onclick="showScreen('borrowers',this)"><span class="nav-icon">👤</span> Borrowers</div>
+      <div class="nav-item" onclick="showScreen('loans',this)"><span class="nav-icon">💼</span> Loan Management</div>
+      <div class="nav-item" onclick="showScreen('eligibility',this)"><span class="nav-icon">✓</span> Eligibility Engine</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Credit & Gov</div>
+      <div class="nav-item" onclick="showScreen('credit',this)"><span class="nav-icon">★</span> Credit Scoring</div>
+      <div class="nav-item" onclick="showScreen('ecitizen',this)"><span class="nav-icon">🏛</span> E-Citizen Link</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Settlements</div>
+      <div class="nav-item" onclick="showScreen('reconcile',this)"><span class="nav-icon">⇄</span> Reconciliation <span class="nav-badge">2</span></div>
+      <div class="nav-item" onclick="showScreen('audit',this)"><span class="nav-icon">📋</span> Audit Trail</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Savings</div>
+      <div class="nav-item" onclick="showScreen('savings',this)"><span class="nav-icon">🐖</span> Growth Wallet</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Analytics</div>
+      <div class="nav-item" onclick="showScreen('analytics',this)"><span class="nav-icon">📈</span> Program Analytics</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="admin-avatar">KO</div>
+        <div class="admin-info"><div class="name">Kamau Otieno</div><div class="role">Super Admin</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Executive Dashboard</div>
+      <div class="topbar-date">01 April 2026 · Kenya time</div>
+      <button class="topbar-btn btn-outline">Export PDF</button>
+      <button class="topbar-btn btn-primary">+ New Report</button>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="screen active" id="screen-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Disbursed</div><div class="kpi-value" style="color:#006600;">KES 4.8B</div><div class="kpi-change up">↑ 12.4% this month</div><div class="kpi-bar"><div class="kpi-bar-fill" style="width:78%;background:#006600;"></div></div></div>
+          <div class="kpi-card"><div class="kpi-label">Active Borrowers</div><div class="kpi-value">1.24M</div><div class="kpi-change up">↑ 8,412 this week</div><div class="kpi-bar"><div class="kpi-bar-fill" style="width:62%;background:#1565c0;"></div></div></div>
+          <div class="kpi-card"><div class="kpi-label">Repayment Rate</div><div class="kpi-value">83.2%</div><div class="kpi-change up">↑ 1.8% vs last quarter</div><div class="kpi-bar"><div class="kpi-bar-fill" style="width:83%;background:#D4A017;"></div></div></div>
+          <div class="kpi-card"><div class="kpi-label">Default Rate</div><div class="kpi-value" style="color:#BB0000;">7.4%</div><div class="kpi-change down">↑ 0.3% risk escalation</div><div class="kpi-bar"><div class="kpi-bar-fill" style="width:7%;background:#BB0000;"></div></div></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card-box">
+            <div class="sec-header"><div class="sec-title">Monthly Disbursements (KES M)</div><select class="form-select" style="font-size:11px;padding:3px 8px;"><option>2026</option><option>2025</option></select></div>
+            <div class="bar-chart">
+              <div class="bar-wrap"><div class="bar" style="height:48px;background:#006600;"></div><div class="bar-lbl">Jul</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:56px;background:#006600;"></div><div class="bar-lbl">Aug</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:52px;background:#006600;"></div><div class="bar-lbl">Sep</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:65px;background:#006600;"></div><div class="bar-lbl">Oct</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:70px;background:#006600;"></div><div class="bar-lbl">Nov</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:75px;background:#006600;"></div><div class="bar-lbl">Dec</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:80px;background:#D4A017;"></div><div class="bar-lbl">Jan</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:84px;background:#D4A017;"></div><div class="bar-lbl">Feb</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:88px;background:#D4A017;"></div><div class="bar-lbl">Mar</div></div>
+            </div>
+          </div>
+          <div class="card-box">
+            <div class="sec-header"><div class="sec-title">Credit Tier Distribution</div></div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Tier A — up to KES 50,000</span><span style="font-weight:600;color:#006600;">28%</span></div><div style="background:#eee;height:8px;border-radius:4px;"><div style="background:#006600;height:100%;border-radius:4px;width:28%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Tier B — up to KES 30,000</span><span style="font-weight:600;color:#1565c0;">35%</span></div><div style="background:#eee;height:8px;border-radius:4px;"><div style="background:#1565c0;height:100%;border-radius:4px;width:35%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Tier C — up to KES 10,000</span><span style="font-weight:600;color:#e65100;">27%</span></div><div style="background:#eee;height:8px;border-radius:4px;"><div style="background:#e65100;height:100%;border-radius:4px;width:27%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Tier D — up to KES 500</span><span style="font-weight:600;color:#BB0000;">10%</span></div><div style="background:#eee;height:8px;border-radius:4px;"><div style="background:#BB0000;height:100%;border-radius:4px;width:10%;"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card-box">
+            <div class="sec-header"><div class="sec-title">County Performance Map</div><div class="sec-link">View all 47 counties</div></div>
+            <div class="county-grid">
+              <div class="county-cell heat-5">Nairobi</div><div class="county-cell heat-4">Mombasa</div><div class="county-cell heat-4">Kisumu</div><div class="county-cell heat-3">Nakuru</div><div class="county-cell heat-3">Eldoret</div><div class="county-cell heat-2">Nyeri</div>
+              <div class="county-cell heat-2">Meru</div><div class="county-cell heat-3">Machakos</div><div class="county-cell heat-2">Kitui</div><div class="county-cell heat-1">Marsabit</div><div class="county-cell heat-1">Turkana</div><div class="county-cell heat-2">Isiolo</div>
+              <div class="county-cell heat-3">Embu</div><div class="county-cell heat-4">Thika</div><div class="county-cell heat-2">Garissa</div><div class="county-cell heat-1">Mandera</div><div class="county-cell heat-2">Wajir</div><div class="county-cell heat-3">Kilifi</div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:8px;align-items:center;"><span style="font-size:10px;color:var(--hf-muted);">Low</span><div style="flex:1;height:6px;border-radius:3px;background:linear-gradient(to right,#e8f5e9,#1b5e20);"></div><span style="font-size:10px;color:var(--hf-muted);">High</span></div>
+          </div>
+          <div class="card-box">
+            <div class="sec-header"><div class="sec-title">Escalation Pipeline</div></div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-dot-wrap"><div class="tl-dot" style="background:#1565c0;"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-event">Day 1–3: SMS Reminder sent</div><div class="tl-time">4,812 borrowers · Auto-triggered</div></div></div>
+              <div class="tl-item"><div class="tl-dot-wrap"><div class="tl-dot" style="background:#D4A017;"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-event">Day 7: Service restriction</div><div class="tl-time">1,203 borrowers · Safaricom flagged</div></div></div>
+              <div class="tl-item"><div class="tl-dot-wrap"><div class="tl-dot" style="background:#e65100;"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-event">Day 14: E-Citizen block</div><div class="tl-time">412 borrowers · Gov services halted</div></div></div>
+              <div class="tl-item"><div class="tl-dot-wrap"><div class="tl-dot" style="background:#BB0000;"></div></div><div class="tl-content"><div class="tl-event">Day 30: Collections referral</div><div class="tl-time">89 borrowers · Manual review</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPS -->
+      <div class="screen" id="screen-ops">
+        <div class="page-title">Operational Dashboard</div>
+        <div class="page-sub">Real-time loan activity — refreshes every 60 seconds</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Pending Requests</div><div class="kpi-value">247</div><div class="kpi-change" style="color:#1565c0;">Awaiting eligibility check</div></div>
+          <div class="kpi-card"><div class="kpi-label">Approved Today</div><div class="kpi-value" style="color:#006600;">1,834</div><div class="kpi-change up">↑ via Safaricom USSD</div></div>
+          <div class="kpi-card"><div class="kpi-label">Disbursed Today</div><div class="kpi-value">KES 12.4M</div><div class="kpi-change up">↑ KCB wallet transfers</div></div>
+          <div class="kpi-card"><div class="kpi-label">Exceptions</div><div class="kpi-value" style="color:#BB0000;">3</div><div class="kpi-change down">Recon mismatches pending</div></div>
+        </div>
+        <div class="alert alert-warn">⚠ 3 reconciliation mismatches detected between KCB and Safaricom records. <span style="text-decoration:underline;cursor:pointer;" onclick="showScreen('reconcile',null)">Resolve now →</span></div>
+        <div class="table-wrap">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--hf-border);display:flex;align-items:center;gap:10px;"><div class="sec-title" style="flex:1;">Live Loan Activity Feed</div><span class="badge badge-green">● Live</span></div>
+          <table class="data-table">
+            <thead><tr><th>Ref #</th><th>Borrower ID</th><th>Amount (KES)</th><th>Stage</th><th>Channel</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>HF-20260401-8821</td><td>KE••3841</td><td>5,000</td><td>Disbursed</td><td>Safaricom USSD</td><td>2 min ago</td><td><span class="badge badge-green">Completed</span></td></tr>
+              <tr><td>HF-20260401-8820</td><td>KE••7732</td><td>30,000</td><td>Approval</td><td>Safaricom USSD</td><td>4 min ago</td><td><span class="badge badge-blue">Processing</span></td></tr>
+              <tr><td>HF-20260401-8819</td><td>KE••2210</td><td>500</td><td>Eligibility</td><td>Safaricom USSD</td><td>6 min ago</td><td><span class="badge badge-amber">Checking</span></td></tr>
+              <tr><td>HF-20260401-8818</td><td>KE••9901</td><td>10,000</td><td>Repayment</td><td>M-Pesa</td><td>8 min ago</td><td><span class="badge badge-green">Repaid</span></td></tr>
+              <tr><td>HF-20260401-8817</td><td>KE••4456</td><td>50,000</td><td>Defaulted</td><td>—</td><td>15 min ago</td><td><span class="badge badge-red">Defaulted</span></td></tr>
+              <tr><td>HF-20260401-8816</td><td>KE••6612</td><td>3,000</td><td>Disbursed</td><td>Safaricom USSD</td><td>18 min ago</td><td><span class="badge badge-green">Completed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BORROWERS -->
+      <div class="screen" id="screen-borrowers">
+        <div class="page-title">Borrower Registry</div>
+        <div class="page-sub">Search and manage borrower profiles</div>
+        <div class="search-bar">
+          <input class="search-input" placeholder="Search by National ID, phone number, or name…"/>
+          <button class="action-btn btn-green">Search</button>
+          <button class="action-btn btn-ghost">+ Register New</button>
+        </div>
+        <div class="filter-row">
+          <div class="filter-chip active">All</div><div class="filter-chip">Tier A</div><div class="filter-chip">Tier B</div><div class="filter-chip">Tier C</div><div class="filter-chip">Tier D</div><div class="filter-chip">Defaulters</div><div class="filter-chip">Blocked</div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>National ID</th><th>Name</th><th>Phone</th><th>Credit Score</th><th>Tier</th><th>Outstanding (KES)</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>KE-3841-2198</td><td>James Mwangi</td><td>07••••4412</td><td><span style="font-weight:600;color:#006600;">82/100</span></td><td><span class="badge tier-a">A</span></td><td>0</td><td><span class="badge badge-green">Active</span></td><td><span style="color:#006600;cursor:pointer;font-size:12px;" onclick="showScreen('loandetail',null)">View →</span></td></tr>
+              <tr><td>KE-7732-5509</td><td>Aisha Omondi</td><td>07••••8823</td><td><span style="font-weight:600;color:#1565c0;">67/100</span></td><td><span class="badge tier-b">B</span></td><td>18,500</td><td><span class="badge badge-blue">Active Loan</span></td><td><span style="color:#006600;cursor:pointer;font-size:12px;" onclick="showScreen('loandetail',null)">View →</span></td></tr>
+              <tr><td>KE-2210-4401</td><td>Peter Njoroge</td><td>07••••1122</td><td><span style="font-weight:600;color:#e65100;">44/100</span></td><td><span class="badge tier-c">C</span></td><td>7,200</td><td><span class="badge badge-amber">Overdue</span></td><td><span style="color:#006600;cursor:pointer;font-size:12px;" onclick="showScreen('loandetail',null)">View →</span></td></tr>
+              <tr><td>KE-4456-8801</td><td>Grace Wanjiru</td><td>07••••3389</td><td><span style="font-weight:600;color:#BB0000;">21/100</span></td><td><span class="badge tier-d">D</span></td><td>500</td><td><span class="badge badge-red">Defaulted</span></td><td><span style="color:#006600;cursor:pointer;font-size:12px;" onclick="showScreen('loandetail',null)">View →</span></td></tr>
+              <tr><td>KE-9901-3312</td><td>David Kariuki</td><td>07••••7700</td><td><span style="font-weight:600;color:#006600;">91/100</span></td><td><span class="badge tier-a">A</span></td><td>0</td><td><span class="badge badge-green">Active</span></td><td><span style="color:#006600;cursor:pointer;font-size:12px;" onclick="showScreen('loandetail',null)">View →</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LOAN DETAIL -->
+      <div class="screen" id="screen-loandetail">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;"><span style="cursor:pointer;color:#006600;font-size:13px;" onclick="showScreen('borrowers',null)">← Borrowers</span><span style="color:#bbb;">/</span><span style="font-size:13px;color:var(--hf-muted);">James Mwangi</span></div>
+        <div class="loan-detail-header">
+          <div class="borrower-avatar">JM</div>
+          <div style="flex:1;"><div style="font-size:16px;font-weight:600;font-family:'Syne',sans-serif;">James Mwangi</div><div style="font-size:12px;color:var(--hf-muted);">KE-3841-2198 · 07••••4412</div></div>
+          <span class="badge tier-a" style="font-size:13px;padding:4px 14px;">Tier A</span>
+          <div class="score-ring-wrap">
+            <div class="score-ring">
+              <svg width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="28" fill="none" stroke="#eee" stroke-width="6"/><circle cx="36" cy="36" r="28" fill="none" stroke="#006600" stroke-width="6" stroke-dasharray="175.9 175.9" stroke-dashoffset="30" stroke-linecap="round" transform="rotate(-90 36 36)"/></svg>
+              <div class="score-inner" style="color:#006600;">82</div>
+            </div>
+            <div class="score-lbl">Hustler Rating</div>
+          </div>
+        </div>
+        <div class="steps-flow">
+          <div class="step-item step-done"><div class="step-circle">✓</div><div class="step-name">Requested</div></div>
+          <div class="step-item step-done"><div class="step-circle">✓</div><div class="step-name">Approved</div></div>
+          <div class="step-item step-done"><div class="step-circle">✓</div><div class="step-name">Disbursed</div></div>
+          <div class="step-item step-active"><div class="step-circle">●</div><div class="step-name">Active</div></div>
+          <div class="step-item step-pending"><div class="step-circle">5</div><div class="step-name">Closed</div></div>
+        </div>
+        <div class="grid-3">
+          <div class="card-box"><div class="sec-title" style="margin-bottom:10px;">Loan Details</div><div class="inline-stat"><span class="inline-stat-lbl">Loan Amount</span><span class="inline-stat-val">KES 50,000</span></div><div class="inline-stat"><span class="inline-stat-lbl">Outstanding</span><span class="inline-stat-val" style="color:#BB0000;">KES 0</span></div><div class="inline-stat"><span class="inline-stat-lbl">Interest Rate</span><span class="inline-stat-val">8.0% p.a.</span></div><div class="inline-stat"><span class="inline-stat-lbl">Disbursed via</span><span class="inline-stat-val">KCB Wallet</span></div><div class="inline-stat"><span class="inline-stat-lbl">Loan Date</span><span class="inline-stat-val">15 Jan 2026</span></div></div>
+          <div class="card-box"><div class="sec-title" style="margin-bottom:10px;">Score Breakdown</div><div class="inline-stat"><span class="inline-stat-lbl">Repayment History (35%)</span><span class="inline-stat-val" style="color:#006600;">29/35</span></div><div class="inline-stat"><span class="inline-stat-lbl">Borrowing Pattern (20%)</span><span class="inline-stat-val" style="color:#006600;">17/20</span></div><div class="inline-stat"><span class="inline-stat-lbl">No Defaults (25%)</span><span class="inline-stat-val" style="color:#006600;">25/25</span></div><div class="inline-stat"><span class="inline-stat-lbl">Savings (10%)</span><span class="inline-stat-val" style="color:#1565c0;">7/10</span></div><div class="inline-stat"><span class="inline-stat-lbl">Tenure (10%)</span><span class="inline-stat-val" style="color:#1565c0;">4/10</span></div></div>
+          <div class="card-box"><div class="sec-title" style="margin-bottom:10px;">Repayment History</div><div class="tl-item"><div class="tl-dot-wrap"><div class="tl-dot" style="background:#006600;"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-event">KES 20,000 repaid</div><div class="tl-time">15 Feb 2026 · M-Pesa</div></div></div><div class="tl-item"><div class="tl-dot-wrap"><div class="tl-dot" style="background:#006600;"></div><div class="tl-line"></div></div><div class="tl-content"><div class="tl-event">KES 30,000 repaid</div><div class="tl-time">01 Mar 2026 · M-Pesa</div></div></div><div class="tl-item"><div class="tl-dot-wrap"><div class="tl-dot" style="background:#006600;"></div></div><div class="tl-content"><div class="tl-event">Loan fully closed</div><div class="tl-time">01 Mar 2026 · Auto-closed</div></div></div></div>
+        </div>
+      </div>
+
+      <!-- LOANS -->
+      <div class="screen" id="screen-loans">
+        <div class="page-title">Loan Management</div>
+        <div class="page-sub">Full lifecycle: Request → Approval → Disbursement → Repayment → Closure</div>
+        <div class="filter-row"><div class="filter-chip active">All</div><div class="filter-chip">Requested</div><div class="filter-chip">Approved</div><div class="filter-chip">Active</div><div class="filter-chip">Overdue</div><div class="filter-chip">Defaulted</div><div class="filter-chip">Closed</div></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Loan Ref</th><th>Borrower</th><th>Amount (KES)</th><th>Outstanding</th><th>Rate</th><th>Stage</th><th>Days</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>HF-2026-50041</td><td>KE••3841</td><td>50,000</td><td>0</td><td>8.0%</td><td><span class="badge badge-gray">Closed</span></td><td>—</td><td>—</td></tr>
+              <tr><td>HF-2026-50039</td><td>KE••7732</td><td>30,000</td><td>18,500</td><td>8.0%</td><td><span class="badge badge-blue">Active</span></td><td>18</td><td><span class="action-btn btn-ghost" style="font-size:11px;">Record Repayment</span></td></tr>
+              <tr><td>HF-2026-50037</td><td>KE••2210</td><td>10,000</td><td>7,200</td><td>8.5%</td><td><span class="badge badge-amber">Overdue</span></td><td>34</td><td><span class="action-btn btn-red" style="font-size:11px;">Escalate</span></td></tr>
+              <tr><td>HF-2026-50031</td><td>KE••4456</td><td>500</td><td>500</td><td>9.5%</td><td><span class="badge badge-red">Defaulted</span></td><td>62</td><td><span class="action-btn btn-ghost" style="font-size:11px;">Collections</span></td></tr>
+              <tr><td>HF-2026-50028</td><td>KE••9901</td><td>25,000</td><td>0</td><td>8.0%</td><td><span class="badge badge-gray">Closed</span></td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ELIGIBILITY -->
+      <div class="screen" id="screen-eligibility">
+        <div class="page-title">Eligibility Engine</div>
+        <div class="page-sub">Run eligibility check against borrower rules and dynamic loan limits</div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="card-box"><div class="sec-title" style="margin-bottom:12px;">Run Eligibility Check</div><div class="form-group" style="margin-bottom:10px;"><div class="form-label">National ID</div><input class="form-input" placeholder="e.g. KE-3841-2198"/></div><div class="form-group" style="margin-bottom:10px;"><div class="form-label">Requested Amount (KES)</div><input class="form-input" placeholder="e.g. 30000"/></div><button class="action-btn btn-green" style="width:100%;justify-content:center;padding:10px;">Run Check</button></div>
+          <div class="card-box"><div class="sec-title" style="margin-bottom:12px;">Eligibility Rules Engine</div><div class="inline-stat"><span class="inline-stat-lbl">Outstanding Loan Check</span><span class="badge badge-green">Active</span></div><div class="inline-stat"><span class="inline-stat-lbl">Credit Score Threshold</span><span class="inline-stat-val">Min 25/100</span></div><div class="inline-stat"><span class="inline-stat-lbl">Tier A Limit</span><span class="inline-stat-val">KES 50,000</span></div><div class="inline-stat"><span class="inline-stat-lbl">Tier B Limit</span><span class="inline-stat-val">KES 30,000</span></div><div class="inline-stat"><span class="inline-stat-lbl">Tier C Limit</span><span class="inline-stat-val">KES 10,000</span></div><div class="inline-stat"><span class="inline-stat-lbl">Tier D Limit</span><span class="inline-stat-val">KES 500</span></div><div class="inline-stat"><span class="inline-stat-lbl">Default Block</span><span class="badge badge-red">Enforced</span></div></div>
+        </div>
+        <div class="alert alert-info">ℹ Eligibility checks run automatically upon USSD loan request via Safaricom *123# and results are returned in real-time to the borrower.</div>
+      </div>
+
+      <!-- CREDIT -->
+      <div class="screen" id="screen-credit">
+        <div class="page-title">Credit Scoring — Hustler Rating</div>
+        <div class="page-sub">Dynamic score (0–100) determining loan limits, tier classification, and service access</div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card-box">
+            <div class="sec-title" style="margin-bottom:14px;">Score Composition</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Repayment History</span><span style="font-weight:600;">35%</span></div><div style="background:#eee;height:10px;border-radius:5px;"><div style="background:#006600;height:100%;border-radius:5px;width:35%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Default History</span><span style="font-weight:600;">25%</span></div><div style="background:#eee;height:10px;border-radius:5px;"><div style="background:#BB0000;height:100%;border-radius:5px;width:25%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Borrowing Pattern</span><span style="font-weight:600;">20%</span></div><div style="background:#eee;height:10px;border-radius:5px;"><div style="background:#1565c0;height:100%;border-radius:5px;width:20%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Savings Behavior</span><span style="font-weight:600;">10%</span></div><div style="background:#eee;height:10px;border-radius:5px;"><div style="background:#D4A017;height:100%;border-radius:5px;width:10%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Account Tenure</span><span style="font-weight:600;">10%</span></div><div style="background:#eee;height:10px;border-radius:5px;"><div style="background:#5a6045;height:100%;border-radius:5px;width:10%;"></div></div></div>
+            </div>
+          </div>
+          <div class="card-box">
+            <div class="sec-title" style="margin-bottom:14px;">Tier Thresholds & Limits</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div style="border:1px solid #c8e6c9;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:700;color:#006600;font-family:'Syne',sans-serif;">A</div><div style="font-size:11px;color:#006600;">Score 75–100</div><div style="font-size:11px;margin-top:4px;">KES 50,000</div></div>
+              <div style="border:1px solid #bbdefb;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:700;color:#1565c0;font-family:'Syne',sans-serif;">B</div><div style="font-size:11px;color:#1565c0;">Score 50–74</div><div style="font-size:11px;margin-top:4px;">KES 30,000</div></div>
+              <div style="border:1px solid #ffe0b2;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:700;color:#e65100;font-family:'Syne',sans-serif;">C</div><div style="font-size:11px;color:#e65100;">Score 25–49</div><div style="font-size:11px;margin-top:4px;">KES 10,000</div></div>
+              <div style="border:1px solid #ffcdd2;border-radius:8px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:700;color:#BB0000;font-family:'Syne',sans-serif;">D</div><div style="font-size:11px;color:#BB0000;">Score 0–24</div><div style="font-size:11px;margin-top:4px;">KES 500</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--hf-border);"><div class="sec-title">Top Score Movers This Week</div></div>
+          <table class="data-table">
+            <thead><tr><th>Borrower ID</th><th>Prev Score</th><th>New Score</th><th>Change</th><th>Tier Change</th><th>Reason</th></tr></thead>
+            <tbody>
+              <tr><td>KE••3841</td><td>78</td><td>82</td><td><span style="color:#006600;">↑ +4</span></td><td>A → A</td><td>Full repayment on time</td></tr>
+              <tr><td>KE••2210</td><td>52</td><td>44</td><td><span style="color:#BB0000;">↓ -8</span></td><td>B → C</td><td>34-day overdue</td></tr>
+              <tr><td>KE••4456</td><td>28</td><td>21</td><td><span style="color:#BB0000;">↓ -7</span></td><td>D → D</td><td>Default confirmed</td></tr>
+              <tr><td>KE••9901</td><td>88</td><td>91</td><td><span style="color:#006600;">↑ +3</span></td><td>A → A</td><td>Savings + repayment</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- E-CITIZEN -->
+      <div class="screen" id="screen-ecitizen">
+        <div class="page-title">E-Citizen Integration</div>
+        <div class="page-sub">Government service linking, credit exposure API, and service block enforcement</div>
+        <div class="alert alert-warn">⚠ 412 borrowers currently have active government service blocks due to unpaid Hustler Fund dues.</div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card-box"><div class="sec-title" style="margin-bottom:12px;">API Endpoints</div><div class="inline-stat"><span class="inline-stat-lbl">Credit Score Query</span><span class="badge badge-green">Live</span></div><div class="inline-stat"><span class="inline-stat-lbl">Outstanding Balance Query</span><span class="badge badge-green">Live</span></div><div class="inline-stat"><span class="inline-stat-lbl">Service Block Trigger</span><span class="badge badge-green">Live</span></div><div class="inline-stat"><span class="inline-stat-lbl">Service Unblock on Repay</span><span class="badge badge-green">Live</span></div><div class="inline-stat"><span class="inline-stat-lbl">Last Sync</span><span class="inline-stat-val">2 min ago</span></div></div>
+          <div class="card-box"><div class="sec-title" style="margin-bottom:12px;">Blocked Services Breakdown</div><div class="inline-stat"><span class="inline-stat-lbl">ID Renewal Applications</span><span class="inline-stat-val" style="color:#BB0000;">134 blocked</span></div><div class="inline-stat"><span class="inline-stat-lbl">Business Permits</span><span class="inline-stat-val" style="color:#BB0000;">98 blocked</span></div><div class="inline-stat"><span class="inline-stat-lbl">Passport Applications</span><span class="inline-stat-val" style="color:#BB0000;">67 blocked</span></div><div class="inline-stat"><span class="inline-stat-lbl">Land Title Transfers</span><span class="inline-stat-val" style="color:#BB0000;">42 blocked</span></div><div class="inline-stat"><span class="inline-stat-lbl">Other Gov Services</span><span class="inline-stat-val" style="color:#BB0000;">71 blocked</span></div></div>
+        </div>
+        <div class="card-box"><div class="sec-title" style="margin-bottom:12px;">Lookup Borrower on E-Citizen</div><div class="form-row"><div class="form-group"><div class="form-label">National ID</div><input class="form-input" placeholder="Enter National ID"/></div><div class="form-group"><div class="form-label">Query Type</div><select class="form-select"><option>Credit Score + Outstanding</option><option>Service Block Status</option><option>Full Profile</option></select></div></div><button class="action-btn btn-green">Query E-Citizen API</button></div>
+      </div>
+
+      <!-- RECONCILIATION -->
+      <div class="screen" id="screen-reconcile">
+        <div class="page-title">Settlement Reconciliation</div>
+        <div class="page-sub">Match KCB disbursements against Safaricom USSD records — detect and resolve mismatches</div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="kpi-card"><div class="kpi-label">KCB Records Today</div><div class="kpi-value">1,834</div><div class="kpi-change up">↑ KES 12.4M disbursed</div></div>
+          <div class="kpi-card"><div class="kpi-label">Safaricom Records Today</div><div class="kpi-value">1,831</div><div class="kpi-change down">3 records missing</div></div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:14px;">
+          <div style="padding:12px 14px;border-bottom:1px solid var(--hf-border);display:flex;align-items:center;gap:10px;"><div class="sec-title" style="flex:1;">Mismatch Exceptions</div><span class="badge badge-red">3 unresolved</span></div>
+          <div style="padding:0 14px;">
+            <div class="recon-row"><div class="recon-source"><div style="font-size:12px;font-weight:500;">HF-20260401-8802</div><div style="font-size:11px;color:var(--hf-muted);">KCB shows KES 5,000 disbursed — no Safaricom record</div></div><div class="recon-amount">KES 5,000</div><div class="recon-status"><span class="badge badge-red">Mismatch</span></div><div style="margin-left:12px;"><button class="action-btn btn-ghost" style="font-size:11px;">Resolve</button></div></div>
+            <div class="recon-row"><div class="recon-source"><div style="font-size:12px;font-weight:500;">HF-20260401-8790</div><div style="font-size:11px;color:var(--hf-muted);">Safaricom shows repayment — KCB not updated</div></div><div class="recon-amount">KES 3,200</div><div class="recon-status"><span class="badge badge-amber">Pending</span></div><div style="margin-left:12px;"><button class="action-btn btn-ghost" style="font-size:11px;">Resolve</button></div></div>
+            <div class="recon-row" style="border:none;"><div class="recon-source"><div style="font-size:12px;font-weight:500;">HF-20260401-8776</div><div style="font-size:11px;color:var(--hf-muted);">Duplicate disbursement detected — KCB flagged</div></div><div class="recon-amount">KES 10,000</div><div class="recon-status"><span class="badge badge-red">Duplicate</span></div><div style="margin-left:12px;"><button class="action-btn btn-red" style="font-size:11px;">Reverse</button></div></div>
+          </div>
+        </div>
+        <div class="alert alert-info">ℹ Reconciliation engine runs every 15 minutes. All resolved exceptions are logged immutably to the audit trail.</div>
+      </div>
+
+      <!-- AUDIT -->
+      <div class="screen" id="screen-audit">
+        <div class="page-title">Audit Trail</div>
+        <div class="page-sub">Immutable log of all system actions — government-ready compliance reports</div>
+        <div class="filter-row"><div class="filter-chip active">All Events</div><div class="filter-chip">Loan Actions</div><div class="filter-chip">Admin Actions</div><div class="filter-chip">System Events</div><div class="filter-chip">Exceptions</div></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Reference</th><th>IP / Channel</th><th>Integrity</th></tr></thead>
+            <tbody>
+              <tr><td>2026-04-01 10:42:11</td><td>System</td><td>Loan auto-closed</td><td>HF-2026-50041</td><td>Internal</td><td><span class="badge badge-green">✓ Verified</span></td></tr>
+              <tr><td>2026-04-01 10:38:04</td><td>KCB API</td><td>Disbursement recorded</td><td>HF-20260401-8821</td><td>KCB Gateway</td><td><span class="badge badge-green">✓ Verified</span></td></tr>
+              <tr><td>2026-04-01 10:35:22</td><td>Kamau Otieno</td><td>Exception resolved</td><td>HF-20260401-8802</td><td>196.1.x.x</td><td><span class="badge badge-green">✓ Verified</span></td></tr>
+              <tr><td>2026-04-01 10:30:00</td><td>System</td><td>Recon engine run</td><td>RECON-20260401-014</td><td>Internal</td><td><span class="badge badge-green">✓ Verified</span></td></tr>
+              <tr><td>2026-04-01 10:12:45</td><td>System</td><td>E-Citizen block triggered</td><td>KE-4456-8801</td><td>E-Citizen API</td><td><span class="badge badge-green">✓ Verified</span></td></tr>
+              <tr><td>2026-04-01 09:55:10</td><td>Safaricom</td><td>USSD loan request</td><td>HF-20260401-8819</td><td>*123# USSD</td><td><span class="badge badge-green">✓ Verified</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;">
+          <button class="action-btn btn-green">Export Compliance Report</button>
+          <button class="action-btn btn-ghost">Schedule Audit Report</button>
+        </div>
+      </div>
+
+      <!-- SAVINGS -->
+      <div class="screen" id="screen-savings">
+        <div class="page-title">Growth Wallet — Smart Savings</div>
+        <div class="page-sub">Mandatory savings deduction (5–10% per disbursement) + goal-based wallet management</div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Savings Pool</div><div class="kpi-value" style="color:#006600;">KES 284M</div><div class="kpi-change up">↑ 5% auto-deducted</div></div>
+          <div class="kpi-card"><div class="kpi-label">Active Goal Cards</div><div class="kpi-value">3.2M</div><div class="kpi-change up">Across 4 categories</div></div>
+          <div class="kpi-card"><div class="kpi-label">Avg Savings/User</div><div class="kpi-value">KES 229</div><div class="kpi-change up">↑ Growing steadily</div></div>
+          <div class="kpi-card"><div class="kpi-label">AI Recommendations</div><div class="kpi-value">84%</div><div class="kpi-change up">Acceptance rate</div></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card-box">
+            <div class="sec-title" style="margin-bottom:12px;">Goal Category Distribution</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>🏥 Health</span><span style="font-weight:600;">31%</span></div><div style="background:#eee;height:8px;border-radius:4px;"><div style="background:#BB0000;height:100%;border-radius:4px;width:31%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>💼 Business</span><span style="font-weight:600;">38%</span></div><div style="background:#eee;height:8px;border-radius:4px;"><div style="background:#006600;height:100%;border-radius:4px;width:38%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>🎓 Education</span><span style="font-weight:600;">18%</span></div><div style="background:#eee;height:8px;border-radius:4px;"><div style="background:#1565c0;height:100%;border-radius:4px;width:18%;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>🛡 Emergency</span><span style="font-weight:600;">13%</span></div><div style="background:#eee;height:8px;border-radius:4px;"><div style="background:#D4A017;height:100%;border-radius:4px;width:13%;"></div></div></div>
+            </div>
+          </div>
+          <div class="card-box">
+            <div class="sec-title" style="margin-bottom:12px;">Sample Borrower Wallet</div>
+            <div class="wallet-card">
+              <div class="wallet-lbl">James Mwangi · Growth Wallet</div>
+              <div class="wallet-amount">KES 4,800</div>
+              <div class="wallet-lbl">Auto-saved from 2 loan disbursements</div>
+              <div class="wallet-goal">
+                <div style="display:flex;justify-content:space-between;font-size:11px;opacity:0.9;"><span>💼 Business Goal</span><span>KES 4,800 / 10,000</span></div>
+                <div class="wallet-progress"><div class="wallet-progress-fill" style="width:48%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-box">
+          <div class="sec-title" style="margin-bottom:12px;">AI Goal Recommendation Logic</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+            <div style="border:1px solid #e8f5e9;border-radius:8px;padding:12px;background:#f9fdf9;"><div style="font-size:12px;font-weight:600;color:#006600;margin-bottom:4px;">Frequent Borrowing Pattern</div><div style="font-size:11px;color:var(--hf-muted);">AI recommends Business goal to grow repayment capacity</div></div>
+            <div style="border:1px solid #fff3e0;border-radius:8px;padding:12px;background:#fffdf5;"><div style="font-size:12px;font-weight:600;color:#e65100;margin-bottom:4px;">Irregular Repayment</div><div style="font-size:11px;color:var(--hf-muted);">AI recommends Emergency fund to buffer future shortfalls</div></div>
+            <div style="border:1px solid #e3f2fd;border-radius:8px;padding:12px;background:#f5f9fe;"><div style="font-size:12px;font-weight:600;color:#1565c0;margin-bottom:4px;">Family/Multi-user</div><div style="font-size:11px;color:var(--hf-muted);">AI recommends Health or Education based on family size signals</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="screen" id="screen-analytics">
+        <div class="page-title">Program Analytics</div>
+        <div class="page-sub">Adoption, recovery, utilisation metrics across all 47 counties of Kenya</div>
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="kpi-card"><div class="kpi-label">Program Adoption Rate</div><div class="kpi-value">63.4%</div><div class="kpi-change up">↑ of eligible citizens</div></div>
+          <div class="kpi-card"><div class="kpi-label">Recovery Rate</div><div class="kpi-value" style="color:#006600;">83.2%</div><div class="kpi-change up">↑ above 80% target</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Loans Issued</div><div class="kpi-value">8.4M</div><div class="kpi-change up">Since program launch</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card-box">
+            <div class="sec-title" style="margin-bottom:12px;">High-Risk Defaulter Profile</div>
+            <div class="inline-stat"><span class="inline-stat-lbl">Avg overdue days at default</span><span class="inline-stat-val">47 days</span></div>
+            <div class="inline-stat"><span class="inline-stat-lbl">Most common tier at default</span><span class="inline-stat-val">Tier D</span></div>
+            <div class="inline-stat"><span class="inline-stat-lbl">Highest default region</span><span class="inline-stat-val">Turkana County</span></div>
+            <div class="inline-stat"><span class="inline-stat-lbl">Repeat defaulters (%)</span><span class="inline-stat-val" style="color:#BB0000;">22% of defaults</span></div>
+            <div class="inline-stat"><span class="inline-stat-lbl">SMS recovery conversion</span><span class="inline-stat-val" style="color:#006600;">38% respond</span></div>
+          </div>
+          <div class="card-box">
+            <div class="sec-title" style="margin-bottom:12px;">Weekly Disbursement Trend</div>
+            <div class="bar-chart">
+              <div class="bar-wrap"><div class="bar" style="height:50px;background:#006600;"></div><div class="bar-lbl">W1</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:62px;background:#006600;"></div><div class="bar-lbl">W2</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:58px;background:#006600;"></div><div class="bar-lbl">W3</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:75px;background:#D4A017;"></div><div class="bar-lbl">W4</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:80px;background:#D4A017;"></div><div class="bar-lbl">W5</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:85px;background:#D4A017;"></div><div class="bar-lbl">W6</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function showScreen(id, navEl) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (navEl) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    navEl.classList.add('active');
+  }
+  const titles = {
+    dashboard:'Executive Dashboard', ops:'Operational Dashboard',
+    borrowers:'Borrower Registry', loans:'Loan Management',
+    eligibility:'Eligibility Engine', credit:'Credit Scoring — Hustler Rating',
+    ecitizen:'E-Citizen Integration', reconcile:'Settlement Reconciliation',
+    audit:'Audit Trail', savings:'Growth Wallet', analytics:'Program Analytics',
+    loandetail:'Borrower Profile — James Mwangi'
+  };
+  document.getElementById('topbar-title').textContent = titles[id] || 'Hustler Fund';
+  document.querySelector('.content').scrollTop = 0;
+}
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', function() {
+    this.closest('.filter-row').querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
